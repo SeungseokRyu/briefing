@@ -1,0 +1,54 @@
+# 1시간마다 뉴스를 새로 모아 GitHub Pages 사이트를 다시 만든다.
+# 주기를 바꾸려면 cron과 UPDATE_EVERY(분)를 함께 고치세요. 예: 30분마다 → "*/30 * * * *", 30
+name: 브리핑 사이트 갱신
+
+on:
+  schedule:
+    - cron: "7 * * * *" # 매시 7분 (정각은 GitHub이 붐벼서 늦어지기 쉬움)
+  workflow_dispatch: # Actions 탭에서 "Run workflow"로 바로 실행
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 번역 결과를 저장해 두고 다음 실행에서 다시 씀
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: translations-${{ github.run_id }}
+          restore-keys: translations-
+      - run: node build.js
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # 없으면 규칙 기반 + Google 번역
+          UPDATE_EVERY: 60
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
