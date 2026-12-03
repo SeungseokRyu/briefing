@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>오늘의 브리핑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+<style>
+  :root {
+    --bg: #f1f1f1; --side: #ebebeb; --card: #fff; --ink: #1a1a1a; --text: #303030; --muted: #616161; --line: #e3e3e3; --edge: #c9c6bf;
+    --top: #1a1a1a; --accent: #1574c4; --soft: #f1f1f1;
+    --now: #e8590c; --today: #1c7ed6; --later: #868e96; --rel: #7048e8;
+    --hi: #2b8a3e; --mid: #e8a317; --lo: #e03131;
+    --news: #5f3dc4; --report: #0c8599; --interview: #c2255c; --newsletter: #ff6719;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141416; --side: #1a1a1d; --card: #1e1e21; --ink: #f2f2f2; --text: #e3e3e3; --muted: #a0a0a6; --line: #2e2e33; --edge: #44444b; --top: #0c0c0d; --soft: #26262a; --accent: #4dabf7; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+    font: 14px/1.5 "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 5px 13px; }
+  button:hover { border-color: var(--muted); }
+  button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  [hidden] { display: none !important; }
+
+  /* 상단 바 */
+  .topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; background: var(--top); color: #f1f1f1; }
+  .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: #1574c4; display: grid; place-items: center; }
+  .brand b { font-size: 18px; letter-spacing: -0.02em; cursor: pointer; }
+  .date { font-size: 12px; padding: 2px 8px; border: 1px solid #4a4a4a; border-radius: 6px; color: #c7c7c7; }
+  .search { flex: 3 1 320px; max-width: 680px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px;
+    background: #303030; border: 1px solid #4a4a4a; border-radius: 10px; color: #c7c7c7; }
+  .search:focus-within { border-color: #8a8a8a; }
+  .search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #f1f1f1; font: inherit; }
+  .search kbd { font: 12px inherit; padding: 1px 6px; border-radius: 5px; background: #4a4a4a; color: #e3e3e3; }
+  .topright { display: flex; align-items: center; gap: 6px; flex: 1 1 220px; justify-content: flex-end; }
+  .topright .stamp { font-size: 12px; color: #b5b5b5; margin-right: 6px; text-align: right; }
+  .ibtn { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #e3e3e3; display: grid; place-items: center; padding: 0; }
+  .ibtn:hover { background: #303030; }
+  .tbtn { border-radius: 10px; background: transparent; color: #e3e3e3; border-color: #4a4a4a; min-height: 36px; }
+  .tbtn:hover { background: #303030; border-color: #8a8a8a; }
+  .tbtn.on { background: #f1f1f1; color: #1a1a1a; border-color: #f1f1f1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* 본문: 사이드바 + 내용 */
+  .shell { flex: 1; display: flex; min-height: 0; }
+  nav.side { width: 250px; flex: none; overflow-y: auto; padding: 16px 12px; background: var(--side); display: flex; flex-direction: column; gap: 2px; }
+  .nav { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--text);
+    text-decoration: none; font-weight: 500; border: 0; background: transparent; width: 100%; text-align: left; }
+  .nav:hover { background: var(--card); border: 0; }
+  .nav.active { background: var(--card); color: var(--ink); font-weight: 700; }
+  .nav .n { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nav .dot { width: 18px; display: grid; place-items: center; }
+  .nav .dot i { width: 8px; height: 8px; border-radius: 3px; display: block; }
+  .navhead { margin: 18px 12px 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  #content { flex: 1; min-width: 0; overflow-y: auto; position: relative; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); background: var(--bg); z-index: 5; padding: 20px; text-align: center; }
+
+  /* 홈 대시보드 */
+  .page { max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .head .k { font-size: 13px; color: var(--muted); }
+  .head select { margin-top: 2px; border: 0; background: transparent; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer; padding: 0; }
+  .head .live { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1f8a4c; }
+  .box { background: var(--card); border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.06); padding: 20px; }
+  .box h2 { margin: 0; font-size: 16px; color: var(--ink); }
+  .box .desc { margin: 4px 0 16px; font-size: 13px; color: var(--muted); }
+  .mtabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .mtab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 132px; min-height: 64px; padding: 8px 14px;
+    border: 1px solid transparent; border-radius: 12px; background: var(--card); color: var(--text); text-align: left; }
+  .mtab:hover { border-color: var(--line); }
+  .mtab[aria-pressed="true"] { background: var(--soft); border-color: var(--line); }
+  .mtab .l { font-size: 13px; color: var(--muted); }
+  .mtab .v { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ctitle { margin-top: 20px; display: inline-block; font-weight: 700; color: var(--ink); border-bottom: 2px dotted var(--edge); }
+  .cbig { font-size: 26px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chart { display: flex; gap: 10px; margin-top: 10px; }
+  .yax { position: relative; width: 28px; height: 240px; font-size: 12px; color: var(--muted); flex: none; }
+  .yax span { position: absolute; right: 0; transform: translateY(-50%); }
+  .plot { position: relative; height: 240px; }
+  .plot .g { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot rect.hit { fill: transparent; }
+  .plot rect.hit:hover { fill: var(--accent); fill-opacity: .07; }
+  .xax { position: relative; height: 24px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .xax span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .xax span:first-child { transform: none; }
+  .xax span:last-child { transform: translateX(-100%); }
+  .clegend { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .tcard { display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+  .tcard .m { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .tcard h3 { margin: 0; font-size: 19px; line-height: 1.35; color: var(--ink); }
+  .tcard p { margin: 0; color: var(--muted); }
+  .tag { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .chips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+  .obtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--edge);
+    background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+  .cred { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 8px; white-space: nowrap; }
+  .cred.hi { background: #e6f4ea; color: #1b6e3a; } .cred.mid { background: #fff4db; color: #7a5200; } .cred.lo { background: #fde8e8; color: #a51d1d; }
+  @media (prefers-color-scheme: dark) {
+    .cred.hi { background: #16301f; color: #8ce99a; } .cred.mid { background: #3a2c0c; color: #ffd43b; } .cred.lo { background: #3d1515; color: #ffa8a8; }
+  }
+  .bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--line); }
+  .bar span { display: block; height: 100%; }
+  .keys { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .keys i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  .xrow { display: block; width: 100%; text-align: left; border: 0; border-radius: 10px; background: transparent; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); }
+  .xrow:hover { background: var(--soft); border: 0; }
+  .xrow .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; color: var(--ink); }
+  .xrow .t small { font-size: 12px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .lrow { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: 10px 0; }
+  .lrow:hover { border-color: var(--line); background: var(--soft); }
+  .lrow b { display: block; font-weight: 500; color: var(--ink); }
+  .lrow span { display: block; font-size: 12px; color: var(--muted); }
+  .kind { margin-bottom: 14px; }
+  .kind .t { display: flex; justify-content: space-between; font-size: 13px; }
+  .kind .track { height: 8px; border-radius: 99px; background: var(--line); margin-top: 4px; overflow: hidden; }
+  .kind .track div { height: 100%; border-radius: 99px; }
+
+  /* 시트(마인드맵) 보기 */
+  #sheetview { height: 100%; display: flex; flex-direction: column; }
+  .toolbar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--card); }
+  .toolbar h2 { font-size: 17px; margin: 0; color: var(--ink); }
+  .toolbar .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .toolbar input { width: 110px; accent-color: var(--ink); }
+  .mapwrap { flex: 1; display: flex; min-height: 0; }
+  #map { flex: 1; min-width: 0; position: relative; }
+  #map svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+  #map svg.drag { cursor: grabbing; }
+  .legend { position: absolute; left: 14px; bottom: 12px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; max-width: calc(100% - 28px); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .legend .dash { width: 18px; height: 0; border-top: 2px dashed var(--rel); border-radius: 0; vertical-align: 3px; }
+
+  aside { width: 380px; border-left: 1px solid var(--line); overflow-y: auto; padding: 18px; background: var(--card); }
+  aside h2 { font-size: 17px; margin: 0 0 4px; line-height: 1.35; color: var(--ink); }
+  aside h3 { font-size: 13px; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .brief { margin: 0; padding-left: 18px; }
+  .brief li { margin: 3px 0; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+  .row:hover { background: var(--bg); border-color: var(--line); }
+  .row .rank { width: 18px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row .lbl { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; color: #fff; white-space: nowrap; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: var(--card); }
+  .card:hover { border-color: var(--muted); }
+  .card.done { opacity: .5; }
+  .card .t { font-weight: 600; margin: 3px 0; color: var(--ink); }
+  .meta { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .snip { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .meter { margin: 10px 0; }
+  .meter .top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .meter .mbar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin: 4px 0 6px; border: 1px solid var(--line); }
+  .meter .mbar span { display: block; height: 100%; border-radius: 99px; }
+  .meter ul { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { font-size: 12px; padding: 3px 10px; border-color: var(--rel); color: var(--rel); }
+  .back { font-size: 12px; padding: 3px 10px; margin-bottom: 10px; }
+  a.open { color: inherit; }
+  .errors { background: #fff4e6; color: #8a4b00; border-radius: 10px; padding: 8px 12px; font-size: 12px; margin-top: 16px; }
+  @media (prefers-color-scheme: dark) { .errors { background: #3a2a12; color: #ffc078; } }
+  .note { font-size: 11px; color: var(--muted); margin-top: 14px; }
+  .xc { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; background: var(--bg); }
+  .stack { display: flex; height: 10px; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .stack span { display: block; height: 100%; }
+  .word { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); margin: 2px 4px 2px 0; background: var(--card); }
+  .hl { padding: 8px 0; border-top: 1px dashed var(--line); font-size: 13px; cursor: pointer; }
+  .hl:first-child { border-top: 0; }
+  .hl .u { font-size: 11px; color: var(--muted); }
+  .xc ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+  .xc p { margin: 4px 0; font-size: 13px; }
+  .badge2 { font-size: 11px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+
+  /* SVG 마인드맵 */
+  .edge { stroke: var(--edge); fill: none; }
+  .rel { stroke: var(--rel); stroke-dasharray: 6 5; fill: none; stroke-width: 1.6; opacity: .7; }
+  .node { cursor: pointer; }
+  .node text { fill: var(--ink); font-size: 12px; }
+  .cnode text { fill: #fff; font-weight: 700; font-size: 13px; }
+  .cnode .credt { fill: var(--muted); font-weight: 500; font-size: 11px; }
+  .center text { fill: var(--bg); font-weight: 800; font-size: 16px; }
+  .dim { opacity: .18; }
+  .sel circle, .sel rect { stroke: var(--ink); stroke-width: 3; }
+  .isdone { opacity: .35; }
+
+  @media (max-width: 860px) {
+    body { height: auto; min-height: 100%; }
+    .shell { flex-direction: column; }
+    nav.side { width: auto; flex-direction: row; overflow-x: auto; padding: 8px; gap: 4px; }
+    nav.side .navhead, nav.side .spacer, nav.side .note, .search kbd { display: none; }
+    .nav { width: auto; white-space: nowrap; min-height: 40px; flex: none; }
+    .nav .n { margin-left: 6px; }
+    #content { overflow: visible; }
+    .page { padding: 16px; }
+    .mapwrap { flex-direction: column; }
+    #map { height: 60vh; flex: none; }
+    aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+    .toolbar .tools { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></span>
+    <b data-view="home" role="link" tabindex="0">오늘의 브리핑</b>
+    <span class="date" id="date">–</span>
+  </div>
+  <label class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span class="sr">기사 검색</span>
+    <input type="search" id="q" placeholder="기사·기관·키워드 검색 (예: 기준금리, 엔비디아)" autocomplete="off" />
+    <kbd>Ctrl K</kbd>
+  </label>
+  <div class="topright">
+    <span class="stamp" id="stamp">불러오는 중…</span>
+    <button class="tbtn" id="orig" title="해외 기사를 번역문 / 원문으로 전환">원문 보기</button>
+    <button class="ibtn" id="refresh" aria-label="새로고침" title="새로 수집">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" id="side" aria-label="메뉴"></nav>
+  <div id="content">
+    <div class="loading" id="loading">국내외 뉴스·보고서·인터뷰를 모으는 중입니다… (최대 1분)</div>
+    <div id="home"></div>
+    <div id="list" hidden></div>
+    <div id="sheetview" hidden>
+      <div class="toolbar">
+        <h2 id="sheetTitle"></h2>
+        <span class="sub" id="sheetSub"></span>
+        <div class="tools">
+          <label>신뢰도 <b id="credVal">0</b>+ <input type="range" id="cred" min="0" max="90" step="5" value="0" /></label>
+          <button id="fit">맞춤</button>
+        </div>
+      </div>
+      <div class="mapwrap">
+        <div id="map">
+          <svg id="svg"><g id="root"></g></svg>
+          <div class="legend">
+            <span><i style="background:var(--hi)"></i>신뢰 75+</span>
+            <span><i style="background:var(--mid)"></i>55–74</span>
+            <span><i style="background:var(--lo)"></i>55 미만</span>
+            <span><i style="background:var(--now)"></i>가장 중요한 묶음</span>
+            <span><i class="dash"></i>연관 주제</span>
+          </div>
+        </div>
+        <aside id="panel"></aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KIND = { news: ["뉴스", "var(--news)"], report: ["보고서", "var(--report)"], interview: ["인터뷰", "var(--interview)"], newsletter: ["뉴스레터", "var(--newsletter)"] };
+const MAX_CLUSTERS = 16, MAX_LEAVES = 6;
+// 언론사 성향 색 (정당 색과 겹치지 않는 중립 색)
+const LEAN = { "진보 성향": "#0ca678", "중도·공영": "#868e96", "보수 성향": "#f08c00", "경제지": "#ae3ec9", "기타": "#ced4da" };
+const LEAN_ORDER = ["진보 성향", "중도·공영", "보수 성향", "경제지", "기타"];
+const SHEET_DOT = { kr: "#0ca678", global: "#1574c4", ai: "#5f3dc4", economy: "#e8590c", finance: "#0c8599", "inst-kr": "#495057", "inst-global": "#495057" };
+let data = null, byId = new Map(), sheetId = null, minCred = 0;
+let view = "home"; // home | sheet | cross | letters | search
+let sel = null; // {type:'cluster'|'item', id, cid}
+let metric = "all", range = "24h";
+const done = new Set(JSON.parse(localStorage.getItem("briefing-done") || "[]"));
+const $ = (id) => document.getElementById(id);
+
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const ago = (iso) => {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
+const credColor = (v) => (v >= 75 ? "var(--hi)" : v >= 55 ? "var(--mid)" : "var(--lo)");
+const credCls = (v) => (v >= 75 ? "hi" : v >= 55 ? "mid" : "lo");
+const rankColor = (i) => (i < 3 ? "var(--now)" : i < 8 ? "var(--today)" : "var(--later)");
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
+const sheet = () => data.sheets.find((s) => s.id === sheetId);
+const sheetById = (id) => data.sheets.find((s) => s.id === id);
+
+// 해외 기사는 번역문이 기본, '원문 보기'를 누르면 원문
+let showOrig = localStorage.getItem("briefing-orig") === "1";
+const tt = (it) => (showOrig && it.orig ? it.orig.title : it.title);
+const ts = (it) => (showOrig && it.orig ? it.orig.snippet : it.snippet);
+const cl = (c) => (showOrig && c.labelOrig ? c.labelOrig : c.label);
+const otherTitle = (it) => (!it.orig ? "" : `<div class="sub" style="margin:2px 0 8px">${showOrig ? "번역" : "원문"}: ${esc(showOrig ? it.title : it.orig.title)}</div>`);
+const syncOrigBtn = () => { $("orig").classList.toggle("on", showOrig); $("orig").textContent = showOrig ? "번역 보기" : "원문 보기"; };
+syncOrigBtn();
+
+// 내 컴퓨터(npm start)에서는 서버가 바로 수집, GitHub Pages에서는 주기적으로 만들어 둔 digest.json을 읽는다
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (!LOCAL) $("refresh").setAttribute("aria-label", "최신 수집본 불러오기");
+
+async function load(refresh, quiet) {
+  if (!quiet) {
+    $("stamp").textContent = "불러오는 중…";
+    $("loading").hidden = false;
+    $("loading").textContent = LOCAL ? "국내외 뉴스·보고서·인터뷰를 모으는 중입니다… (최대 1분)" : "불러오는 중…";
+  }
+  try {
+    const r = await fetch(LOCAL ? "/api/digest" + (refresh ? "?refresh=1" : "") : `digest.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    const next = await r.json();
+    if (next.error) throw new Error(next.error);
+    if (quiet && data && next.generatedAt === data.generatedAt) return; // 바뀐 게 없음
+    data = next;
+    byId = new Map(data.items.map((i) => [i.id, i]));
+    if (!sheetId || !data.sheets.some((s) => s.id === sheetId)) sheetId = data.sheets[0]?.id;
+    sel = null;
+    $("loading").hidden = true;
+    const t = new Date(data.generatedAt);
+    $("date").textContent = t.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" });
+    const every = data.hosted?.everyMinutes;
+    $("stamp").textContent = `${t.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 수집 · ${
+      every ? `${every >= 60 ? every / 60 + "시간" : every + "분"}마다 자동 갱신` : data.aiUsed ? "Claude 분석" : "규칙 기반"}${data.demo ? " · 데모" : ""}`;
+    const y = $("content").scrollTop;
+    show(view);
+    if (quiet) $("content").scrollTop = y;
+  } catch (e) {
+    if (!quiet) $("loading").textContent = "불러오기 실패: " + e.message;
+  }
+}
+// 페이지를 열어 둔 동안 10분마다 새 수집본이 있는지 확인 (마인드맵에서 무언가 보고 있을 때는 다음 확인으로 미룸)
+setInterval(() => {
+  if (document.visibilityState === "visible" && data && !(view === "sheet" && sel)) load(false, true);
+}, 10 * 60000);
+
+// ---------- 화면 전환 ----------
+function show(next) {
+  view = next;
+  $("home").hidden = view !== "home";
+  $("list").hidden = !["cross", "letters", "search"].includes(view);
+  $("sheetview").hidden = view !== "sheet";
+  renderNav();
+  if (view === "home") renderHome();
+  else if (view === "sheet") { renderSheetHead(); draw(); fit(); renderPanel(); }
+  else renderList();
+  if (view !== "sheet") $("content").scrollTop = 0;
+}
+function openSheet(id) { sheetId = id; sel = null; show("sheet"); }
+function openCluster(sid, cid) { sheetId = sid; sel = { type: "cluster", id: cid }; show("sheet"); }
+function openItem(id, prefer) {
+  const it = byId.get(id);
+  const order = [prefer, view === "sheet" ? sheetId : null, it?.group ? (it.region === "kr" ? "inst-kr" : "inst-global") : null, it?.region === "kr" ? "kr" : "global"]
+    .concat(data.sheets.map((s) => s.id)).filter(Boolean);
+  const sid = order.find((s) => sheetById(s)?.ids.includes(id));
+  if (!sid) return window.open(safeUrl(it?.link), "_blank", "noopener");
+  const c = sheetById(sid).clusters.find((x) => x.ids.includes(id));
+  sheetId = sid;
+  sel = { type: "item", id, cid: c?.id };
+  show("sheet");
+}
+
+function renderNav() {
+  const s = (id) => sheetById(id);
+  const navBtn = (attrs, label, n, dot, active) =>
+    `<button class="nav ${active ? "active" : ""}" ${attrs}>${dot}<span>${esc(label)}</span>${n != null ? `<span class="n">${n}</span>` : ""}</button>`;
+  const icon = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const main = ["kr", "global", "ai", "economy", "finance"].map(s).filter(Boolean);
+  const inst = ["inst-kr", "inst-global"].map(s).filter(Boolean);
+  const other = data.sheets.filter((x) => !main.includes(x) && !inst.includes(x));
+  const sheetBtn = (x) => navBtn(`data-sheet="${x.id}"`, x.name, x.ids.length, `<span class="dot"><i style="background:${SHEET_DOT[x.id] || "#868e96"}"></i></span>`, view === "sheet" && sheetId === x.id);
+  const letters = data.items.filter((i) => i.kind === "newsletter").length;
+  const crossN = (s("kr")?.clusters || []).filter((c) => c.cross).length;
+  $("side").innerHTML =
+    navBtn('data-view="home"', "홈", null, icon('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), view === "home") +
+    [...main, ...other].map(sheetBtn).join("") +
+    (inst.length ? `<div class="navhead">기관 자료</div>` + inst.map(sheetBtn).join("") : "") +
+    `<div class="navhead">모아 보기</div>` +
+    navBtn('data-view="cross"', "언론사 교차 검증", crossN, icon('<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>'), view === "cross") +
+    navBtn('data-view="letters"', "뉴스레터", letters, icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), view === "letters") +
+    `<div class="spacer" style="flex:1;min-height:24px"></div>` +
+    `<div class="note" style="padding:0 12px">출처·관심사는 feeds.json, config.json에서 바꿉니다.</div>`;
+}
+
+// ---------- 홈 대시보드 ----------
+const METRICS = {
+  all: ["전체 기사", () => true],
+  kr: ["국내", (i) => i.region === "kr"],
+  global: ["해외", (i) => i.region === "global"],
+  inst: ["기관 자료", (i) => i.group === "institution"],
+};
+function buckets(filter) {
+  const now = new Date(data.generatedAt).getTime();
+  const n = range === "24h" ? 24 : 7, unit = range === "24h" ? 3600000 : 86400000;
+  const arr = Array(n).fill(0);
+  for (const it of data.items) {
+    if (!filter(it)) continue;
+    const b = Math.max(0, Math.floor((now - new Date(it.date)) / unit));
+    if (b < n) arr[n - 1 - b]++;
+  }
+  return arr;
+}
+function bucketLabel(i, n) {
+  const now = new Date(data.generatedAt);
+  if (range === "24h") {
+    const d = new Date(now.getTime() - (n - 1 - i) * 3600000);
+    return String(d.getHours()).padStart(2, "0") + "시";
+  }
+  const d = new Date(now.getTime() - (n - 1 - i) * 86400000);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+function smooth(pts) {
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const lo = Math.min(p1[1], p2[1]) - 6, hi = Math.max(p1[1], p2[1]);
+    const c1y = Math.max(lo, Math.min(hi, p1[1] + (p2[1] - p0[1]) / 6));
+    const c2y = Math.max(lo, Math.min(hi, p2[1] - (p3[1] - p1[1]) / 6));
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${c1y.toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+const pathFor = (arr, w, h, max) => smooth(arr.map((v, i) => [(i / Math.max(1, arr.length - 1)) * w, h - (v / max) * h]));
+// 눈금 4칸이 정수로 떨어지도록 (예: 최대 22 → 0·6·12·18·24)
+const niceMax = (m) => 4 * ([1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250].find((s) => s * 4 >= m) || Math.ceil(m / 400) * 100);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+function leanBar(counts) {
+  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+  return `<div class="bar">${LEAN_ORDER.filter((l) => counts[l]).map((l) => `<span style="width:${(counts[l] / total) * 100}%;background:${LEAN[l]}" title="${l} ${counts[l]}"></span>`).join("")}</div>`;
+}
+const leanKeys = (counts) => `<div class="keys">${LEAN_ORDER.filter((l) => counts[l]).map((l) => `<span><i style="background:${LEAN[l]}"></i>${l} ${counts[l]}</span>`).join("")}</div>`;
+const topicChips = (it) => {
+  const name = { ai: "AI", economy: "경제", finance: "금융" };
+  const chips = (it.topics || []).map((t) => name[t]).filter(Boolean);
+  if (it.subject && data.subjects?.[it.subject]) chips.push(data.subjects[it.subject]);
+  return chips.length ? `<div class="chips2">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : "";
+};
+
+function topicCard(sid, c, regionLabel) {
+  const lead = byId.get(c.ids[0]);
+  const others = c.outlets > 1 ? ` 외 ${c.outlets - 1}곳` : "";
+  return `<article class="box tcard">
+    <div class="m">${lead.orig ? `<span class="tag" style="background:#e8f1fb;color:#0b5394">번역</span>` : ""}${regionLabel} · 매체 ${c.outlets}곳 · 기사 ${c.ids.length}건</div>
+    <h3>${esc(tt(lead))}</h3>
+    <p>주제: ${esc(cl(c))} <span style="opacity:.8">— ${esc(lead.from || "")}${others}</span></p>
+    ${c.cross ? `<div>${leanBar(c.cross.counts)}${leanKeys(c.cross.counts)}</div>` : topicChips(lead)}
+    <div class="foot">
+      <button class="obtn" data-cluster-open="${sid}|${c.id}">관련 기사 ${c.ids.length}건 보기</button>
+      <span class="cred ${credCls(c.credibility)}">신뢰 ${c.credibility}</span>
+    </div>
+  </article>`;
+}
+function officialCard(it) {
+  return `<article class="box tcard">
+    <div class="m"><span class="tag" style="background:var(--ink);color:var(--bg)">공식 발표</span>${it.region === "kr" ? "국내" : "해외"} 기관 · ${esc(it.from || "")}</div>
+    <h3>${esc(tt(it))}</h3>
+    <p>${ts(it) ? esc(cut(ts(it), 90)) + " " : ""}<span style="opacity:.8">— ${ago(it.date)}</span></p>
+    ${topicChips(it)}
+    <div class="foot">
+      <button class="obtn" data-open="${esc(it.id)}">자세히 보기</button>
+      <span class="cred ${credCls(it.credibility)}">신뢰 ${it.credibility}</span>
+    </div>
+  </article>`;
+}
+
+function renderHome() {
+  const series = Object.fromEntries(Object.entries(METRICS).map(([k, [, f]]) => [k, buckets(f)]));
+  const arr = series[metric];
+  const n = arr.length, max = niceMax(Math.max(...arr));
+  const W = 720, H = 240;
+  const line = pathFor(arr, W, H, max);
+  const lastHour = data.items.filter((i) => new Date(data.generatedAt) - new Date(i.date) < 3600000).length;
+  const avg = Math.round(sum(data.items.map((i) => i.credibility)) / (data.items.length || 1));
+  const xi = range === "24h" ? [0, 4, 8, 12, 16, 20, 23] : [...Array(n).keys()];
+  const rangeName = range === "24h" ? "최근 24시간" : "최근 7일";
+
+  // 핵심 주제: 국내·해외 1위 묶음 + 가장 중요한 공식 기관 발표
+  const topOf = (sid) => sheetById(sid)?.clusters.find((c) => !c.hub);
+  const cards = [];
+  const krTop = topOf("kr"), glTop = topOf("global");
+  if (krTop) cards.push(topicCard("kr", krTop, "국내"));
+  if (glTop) cards.push(topicCard("global", glTop, "해외"));
+  const official = data.items.filter((i) => i.trust === "official").sort((a, b) => b.score - a.score);
+  if (official[0]) cards.push(officialCard(official[0]));
+
+  // 교차 검증: 양측 보도 먼저, 그다음 매체 수
+  const crossList = crossClusters();
+  const both = crossList.filter((c) => c.cross.balance === "양측 보도").length;
+  const recentOfficial = data.items.filter((i) => i.trust === "official" || i.group === "institution")
+    .sort((a, b) => (b.trust === "official") - (a.trust === "official") || new Date(b.date) - new Date(a.date)).slice(0, 5);
+  const kinds = Object.entries(KIND).map(([k, [name, color]]) => [name, data.items.filter((i) => i.kind === k).length, color]);
+  const kmax = Math.max(1, ...kinds.map((k) => k[1]));
+
+  $("home").innerHTML = `<div class="page">
+    <div class="head">
+      <div>
+        <div class="k">전체 출처 · ${data.sourceCount || "–"}곳</div>
+        <label><span class="sr">기간</span><select id="range">
+          <option value="24h" ${range === "24h" ? "selected" : ""}>최근 24시간</option>
+          <option value="7d" ${range === "7d" ? "selected" : ""}>최근 7일</option>
+        </select></label>
+      </div>
+      <div style="text-align:right">
+        <div class="k">최근 1시간 새 기사</div>
+        <div class="live">${lastHour} <span class="ring"></span></div>
+      </div>
+    </div>
+
+    <section class="box" aria-label="시간대별 새 기사">
+      <div class="mtabs">${Object.entries(METRICS).map(([k, [name]]) => {
+        const a = series[k];
+        return `<button class="mtab" aria-pressed="${k === metric}" data-metric="${k}">
+          <span class="l">${name}</span>
+          <span class="v">${sum(a)}<svg width="48" height="16" viewBox="0 0 48 16" fill="none" aria-hidden="true"><path d="${pathFor(a, 48, 14, Math.max(1, ...a))}" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+        </button>`;
+      }).join("")}</div>
+      <div class="ctitle">${range === "24h" ? "시간대별" : "날짜별"} 새 기사 · ${METRICS[metric][0]}</div>
+      <div class="cbig">${sum(arr)}건</div>
+      <div class="chart">
+        <div class="yax">${[0, 1, 2, 3, 4].map((i) => `<span style="top:${i * 25}%">${(max / 4) * (4 - i)}</span>`).join("")}</div>
+        <div style="flex:1;min-width:0">
+          <div class="plot">
+            ${[0, 1, 2, 3, 4].map((i) => `<div class="g" style="top:${i * 25}%"></div>`).join("")}
+            <svg role="img" aria-label="${METRICS[metric][0]} ${rangeName} 새 기사 ${sum(arr)}건, 최대 ${Math.max(...arr)}건" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+              <path d="${line} L${W},${H} L0,${H} Z" fill="var(--accent)" fill-opacity=".08"/>
+              <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              ${arr.map((v, i) => `<rect class="hit" x="${((i - 0.5) / (n - 1)) * W}" y="0" width="${W / (n - 1)}" height="${H}"><title>${bucketLabel(i, n)}: ${v}건</title></rect>`).join("")}
+            </svg>
+          </div>
+          <div class="xax">${xi.map((i) => `<span style="left:${(i / (n - 1)) * 100}%">${bucketLabel(i, n)}</span>`).join("")}</div>
+        </div>
+      </div>
+      <div class="clegend">
+        <span><span class="ring" style="display:inline-block;border-color:var(--accent);background:var(--accent);width:8px;height:8px;vertical-align:0"></span> ${bucketLabel(0, n)} – ${bucketLabel(n - 1, n)}</span>
+        <span>평균 신뢰도 ${avg} · 수집 오류 ${data.errors?.length || 0}건</span>
+      </div>
+    </section>
+
+    ${cards.length ? `<div><h2 style="margin:8px 0 12px;font-size:16px;color:var(--ink)">오늘 가장 많이 다뤄진 주제</h2><div class="grid3">${cards.join("")}</div></div>` : ""}
+
+    <div class="grid3">
+      <section class="box">
+        <h2>국내 언론사 교차 검증</h2>
+        <p class="desc">같은 사건을 어떤 성향의 매체들이 보도했는지 · 양측 보도 주제 ${both}개</p>
+        ${crossList.length ? crossList.slice(0, 4).map((c) => `<button class="xrow" data-cluster-open="kr|${c.id}">
+          <span class="t"><span>${esc(cl(c))}</span><small>${c.cross.outletCount}곳 · ${esc(c.cross.balance)}</small></span>
+          <span style="display:block;margin-top:6px">${leanBar(c.cross.counts)}</span></button>`).join("") : `<p class="sub">여러 매체가 함께 다룬 국내 주제가 아직 없습니다.</p>`}
+        <div class="keys" style="margin-top:12px">${LEAN_ORDER.slice(0, 4).map((l) => `<span><i style="background:${LEAN[l]}"></i>${l.replace(" 성향", "")}</span>`).join("")}</div>
+        ${crossList.length > 4 ? `<button class="obtn" style="margin-top:12px" data-view="cross">전체 ${crossList.length}개 보기</button>` : ""}
+      </section>
+
+      <section class="box">
+        <h2 style="margin-bottom:12px">기관 발표·보고서</h2>
+        ${recentOfficial.map((i) => `<button class="lrow" data-open="${esc(i.id)}"><b>${esc(tt(i))}</b><span>${esc(i.from || "")} · ${ago(i.date)} · 신뢰 ${i.credibility}</span></button>`).join("") || `<p class="sub">기관 자료가 없습니다.</p>`}
+      </section>
+
+      <section class="box">
+        <h2>자료 유형</h2>
+        <p class="desc">최근 ${data.items.length ? Math.max(1, Math.round((new Date(data.generatedAt) - Math.min(...data.items.map((i) => new Date(i.date)))) / 86400000)) : 0}일 · ${data.items.length}건</p>
+        ${kinds.map(([name, n2, color]) => `<div class="kind"><div class="t"><span>${name}</span><b style="font-variant-numeric:tabular-nums">${n2}</b></div>
+          <div class="track"><div style="width:${(n2 / kmax) * 100}%;background:${color}"></div></div></div>`).join("")}
+        ${data.errors?.length ? `<div class="errors">일부 출처를 못 불러왔습니다<br>${data.errors.map(esc).join("<br>")}</div>` : ""}
+      </section>
+    </div>
+    <div class="note">신뢰도는 기사 내용의 사실 여부를 검증한 값이 아니라 출처 성격, 다른 매체의 교차 보도, 제목의 자극성, 의견·인터뷰 여부로 추정한 값입니다.</div>
+  </div>`;
+}
+
+function crossClusters() {
+  return (sheetById("kr")?.clusters || []).filter((c) => c.cross)
+    .sort((a, b) => (b.cross.balance === "양측 보도") - (a.cross.balance === "양측 보도") || b.cross.outletCount - a.cross.outletCount || b.score - a.score);
+}
+
+// ---------- 목록 보기 (교차 검증 / 뉴스레터 / 검색) ----------
+function renderList() {
+  let h = "";
+  if (view === "cross") {
+    const list = crossClusters();
+    h = `<h1 style="font-size:20px;margin:0;color:var(--ink)">언론사 교차 검증</h1>
+      <p class="sub" style="margin:0">같은 사건을 다룬 국내 매체들의 성향 분포와 기준 제목입니다. 누르면 매체별 제목 비교가 나옵니다.</p>
+      <div class="grid3">${list.map((c) => {
+        const x = c.cross;
+        return `<button class="box" style="text-align:left;display:flex;flex-direction:column;gap:10px;border-radius:16px" data-cluster-open="kr|${c.id}">
+          <span class="m sub">${x.outletCount}곳 · ${esc(x.balance)}</span>
+          <b style="font-size:17px;color:var(--ink)">${esc(cl(c))}</b>
+          <span>${esc(x.baseline ? x.baseline.title : byId.get(c.ids[0]).title)} <span class="sub">— ${esc(x.baseline ? x.baseline.outlet : byId.get(c.ids[0]).from)}</span></span>
+          <span style="display:block;width:100%">${leanBar(x.counts)}${leanKeys(x.counts)}</span>
+          ${x.confirmed.length ? `<span>${x.confirmed.slice(0, 5).map((w) => `<span class="word">${esc(w.word)} ×${w.outlets}</span>`).join("")}</span>` : ""}
+        </button>`;
+      }).join("") || `<p class="sub">여러 매체가 함께 다룬 국내 주제가 아직 없습니다.</p>`}</div>`;
+  } else if (view === "letters") {
+    const list = data.items.filter((i) => i.kind === "newsletter").sort((a, b) => new Date(b.date) - new Date(a.date));
+    h = `<h1 style="font-size:20px;margin:0;color:var(--ink)">뉴스레터</h1>
+      <p class="sub" style="margin:0">config.json의 substack.feeds에 등록한 뉴스레터입니다. 즐겨찾기는 중요도가 올라갑니다.</p>
+      ${list.length ? `<div style="max-width:760px">${list.map(itemCard).join("")}</div>` : `<p class="sub">등록된 뉴스레터 글이 없습니다. config.json의 substack.feeds에 https://이름.substack.com/feed 형식으로 추가하세요.</p>`}`;
+  } else {
+    const q = $("q").value.trim().toLowerCase();
+    const hit = (it) => [it.title, it.orig?.title, it.snippet, it.from, it.summary].some((s) => s && s.toLowerCase().includes(q));
+    const list = data.items.filter(hit).sort((a, b) => b.score - a.score).slice(0, 100);
+    h = `<h1 style="font-size:20px;margin:0;color:var(--ink)">"${esc($("q").value.trim())}" 검색 결과 ${list.length}건</h1>
+      <div style="max-width:760px">${list.map(itemCard).join("") || `<p class="sub">일치하는 기사가 없습니다.</p>`}</div>`;
+  }
+  $("list").innerHTML = `<div class="page">${h}</div>`;
+}
+
+// ---------- 마인드맵 배치 ----------
+function renderSheetHead() {
+  const s = sheet();
+  $("sheetTitle").textContent = s.name;
+  $("sheetSub").textContent = `기사 ${s.ids.length}개 · 주제 묶음 ${s.clusters.length}개`;
+}
+function layout() {
+  const s = sheet();
+  const clusters = s.clusters.slice(0, MAX_CLUSTERS).map((c, rank) => {
+    const visible = c.ids.map((id) => byId.get(id)).filter((i) => i.credibility >= minCred);
+    return { ...c, rank, leaves: visible.slice(0, MAX_LEAVES), more: Math.max(0, visible.length - MAX_LEAVES) };
+  }).filter((c) => c.leaves.length);
+  const weight = (c) => c.leaves.length + (c.more ? 1 : 0) + 1.3;
+  const total = clusters.reduce((a, c) => a + weight(c), 0) || 1;
+  const R1 = Math.max(210, clusters.length * 24);
+  const R2 = R1 + 160;
+  let a0 = -Math.PI / 2;
+  for (const [k, c] of clusters.entries()) {
+    const span = (weight(c) / total) * Math.PI * 2;
+    c.angle = a0 + span / 2;
+    const r = R1 + (k % 2 ? 26 : -10);
+    c.x = Math.cos(c.angle) * r; c.y = Math.sin(c.angle) * r;
+    const n = c.leaves.length + (c.more ? 1 : 0);
+    const pad = span * 0.08, step = (span - 2 * pad) / Math.max(1, n);
+    c.nodes = [];
+    for (let j = 0; j < n; j++) {
+      const ang = a0 + pad + step * (j + 0.5);
+      const rr = R2 + (n > 3 ? (j % 2) * 40 : 0);
+      c.nodes.push({ ang, x: Math.cos(ang) * rr, y: Math.sin(ang) * rr, item: c.leaves[j] || null });
+    }
+    a0 += span;
+  }
+  return clusters;
+}
+
+function draw() {
+  const clusters = layout();
+  const ids = new Set(clusters.map((c) => c.id));
+  const pos = new Map(clusters.map((c) => [c.id, c]));
+  let h = "";
+
+  for (const l of sheet().links) {
+    if (!ids.has(l.a) || !ids.has(l.b)) continue;
+    const A = pos.get(l.a), B = pos.get(l.b);
+    const mx = (A.x + B.x) * 0.3, my = (A.y + B.y) * 0.3;
+    h += `<path class="rel" data-link="${l.a} ${l.b}" d="M${A.x},${A.y} Q${mx},${my} ${B.x},${B.y}"><title>연관: ${esc(l.reason || "")}</title></path>`;
+  }
+  for (const c of clusters) {
+    h += `<path class="edge" data-c="${c.id}" stroke-width="${1.5 + c.score / 25}" d="M0,0 Q${c.x * 0.5},${c.y * 0.5 + 0.01} ${c.x},${c.y}"/>`;
+    for (const n of c.nodes) {
+      const cx = Math.cos(n.ang) * (Math.hypot(c.x, c.y) + 60), cy = Math.sin(n.ang) * (Math.hypot(c.x, c.y) + 60);
+      h += `<path class="edge" data-c="${c.id}" stroke-width="1" d="M${c.x},${c.y} Q${cx},${cy} ${n.x},${n.y}"/>`;
+    }
+  }
+  for (const c of clusters) {
+    for (const n of c.nodes) {
+      const right = Math.cos(n.ang) >= 0;
+      const tx = right ? 12 : -12, anchor = right ? "start" : "end";
+      if (!n.item) {
+        h += `<g class="node leaf" data-c="${c.id}" data-cluster="${c.id}" transform="translate(${n.x},${n.y})">
+          <circle r="9" fill="var(--card)" stroke="var(--edge)" stroke-width="1.5"/><text x="${tx}" y="4" text-anchor="${anchor}" fill="var(--muted)">+${c.more}개 더</text></g>`;
+        continue;
+      }
+      const it = n.item;
+      const r = 5 + it.score / 22;
+      h += `<g class="node leaf ${done.has(it.id) ? "isdone" : ""}" data-c="${c.id}" data-item="${esc(it.id)}" transform="translate(${n.x},${n.y})">
+        <circle r="${r}" fill="${credColor(it.credibility)}" stroke="${KIND[it.kind]?.[1] || "var(--edge)"}" stroke-width="2"/>
+        <text x="${tx + (right ? r - 5 : 5 - r)}" y="4" text-anchor="${anchor}">${esc(cut(tt(it), 24))}</text>
+        <title>${esc(tt(it))}${it.orig ? `\n(${esc(showOrig ? it.title : it.orig.title)})` : ""}\n${esc(it.from)} · 신뢰도 ${it.credibility} · 중요도 ${it.score}</title></g>`;
+    }
+  }
+  for (const c of clusters) {
+    const label = cut(cl(c), 14);
+    const w = Math.max(70, label.length * 13 + 44);
+    h += `<g class="node cnode" data-c="${c.id}" data-cluster="${c.id}" transform="translate(${c.x},${c.y})">
+      <rect x="${-w / 2}" y="-17" width="${w}" height="34" rx="17" fill="${c.hub ? "var(--later)" : rankColor(c.rank)}"/>
+      <text text-anchor="middle" y="5">${esc(label)} · ${c.ids.length}</text>
+      <circle cx="${w / 2 - 2}" cy="-13" r="7" fill="${credColor(c.credibility)}" stroke="var(--card)" stroke-width="2"/>
+      <text class="credt" text-anchor="middle" y="32">신뢰 ${c.credibility}${c.outlets > 1 ? ` · 매체 ${c.outlets}곳` : ""}${c.cross?.balance === "양측 보도" ? " · ⚖ 양측 보도" : ""}</text></g>`;
+  }
+  h += `<g class="node center" data-center="1"><circle r="46" fill="var(--ink)"/><text text-anchor="middle" y="6">${esc(sheet().name)}</text></g>`;
+  if (!clusters.length) h += `<text x="0" y="90" text-anchor="middle" fill="var(--muted)">이 조건에 맞는 기사가 없습니다</text>`;
+  $("root").innerHTML = h;
+  applySelection();
+}
+
+function applySelection() {
+  const svg = $("svg");
+  svg.querySelectorAll(".dim, .sel").forEach((e) => e.classList.remove("dim", "sel"));
+  if (!sel) return;
+  const cid = sel.type === "cluster" ? sel.id : sel.cid;
+  const related = new Set([cid]);
+  sheet().links.forEach((l) => { if (l.a === cid) related.add(l.b); if (l.b === cid) related.add(l.a); });
+  svg.querySelectorAll("[data-c]").forEach((e) => { if (!related.has(e.dataset.c)) e.classList.add("dim"); });
+  svg.querySelectorAll("[data-link]").forEach((e) => { if (!e.dataset.link.split(" ").includes(cid)) e.classList.add("dim"); });
+  const target = sel.type === "cluster" ? svg.querySelector(`.cnode[data-cluster="${CSS.escape(cid)}"]`) : svg.querySelector(`[data-item="${CSS.escape(sel.id)}"]`);
+  target?.classList.add("sel");
+}
+
+// ---------- 오른쪽 패널 ----------
+const subjectTag = (it) => (it.subject && data.subjects?.[it.subject] ? `<span class="badge2">${esc(data.subjects[it.subject])}</span>` : "");
+const leanTag = (it) => (it.leaning ? `<span class="badge2" style="border-color:${LEAN[it.leaning]};color:${LEAN[it.leaning]}">${esc(it.leaning)}</span>` : "");
+
+function itemCard(it) {
+  const [kname, kcolor] = KIND[it.kind] || ["기사", "var(--news)"];
+  return `<div class="card ${done.has(it.id) ? "done" : ""}" data-open="${esc(it.id)}" tabindex="0">
+    <div class="meta"><span class="pill" style="background:${kcolor}">${kname}</span>
+      <span class="pill" style="background:${credColor(it.credibility)}">신뢰 ${it.credibility}</span>
+      ${subjectTag(it)}${leanTag(it)}
+      <span>${esc(it.from || "")} · ${ago(it.date)}</span></div>
+    <div class="t">${esc(tt(it))}</div>
+    ${it.summary ? `<div class="snip">${esc(it.summary)}</div>` : ts(it) ? `<div class="snip">${esc(ts(it))}</div>` : ""}
+  </div>`;
+}
+
+function crossBlock(c) {
+  const x = c.cross;
+  if (!x) return "";
+  const n = c.neutral;
+  return `<h3>언론사 교차 검증 · ${x.outletCount}곳 · ${esc(x.balance)}</h3>
+    <div class="xc">
+      ${leanBar(x.counts)}${leanKeys(x.counts)}
+      ${n ? `
+        <h3 style="margin-top:12px">중립 요약 (Claude)</h3><p>${esc(n.summary)}</p>
+        ${n.confirmed?.length ? `<h3>여러 매체가 공통으로 보도한 사실</h3><ul>${n.confirmed.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+        ${n.differences?.length ? `<h3>매체별 강조점 차이</h3><ul>${n.differences.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}`
+      : `
+        ${x.baseline ? `<h3 style="margin-top:12px">기준 제목 (공영·통신 매체)</h3><p><b>${esc(x.baseline.title)}</b> <span class="sub">— ${esc(x.baseline.outlet)}</span></p>` : ""}
+        ${x.confirmed.length ? `<h3>여러 매체가 공통으로 쓴 내용</h3><div>${x.confirmed.map((w) => `<span class="word">${esc(w.word)} ×${w.outlets}</span>`).join("")}</div>` : ""}`}
+      <h3>매체별 제목 비교</h3>
+      ${x.outlets.map((o) => `<div class="hl" data-open="${esc(o.id)}">
+        <span class="badge2" style="border-color:${LEAN[o.leaning]};color:${LEAN[o.leaning]}">${esc(o.leaning)}</span> <b>${esc(o.outlet)}</b><br>${esc(o.title)}
+        ${o.unique.length ? `<div class="u">이 매체만 쓴 표현: ${o.unique.map(esc).join(", ")}</div>` : ""}</div>`).join("")}
+      <div class="note">성향 분류는 일반적으로 알려진 참고용이며 feeds.json에서 고칠 수 있습니다. 기사 본문이 아니라 제목·요약을 비교한 결과입니다.${n ? "" : " Claude 키를 넣으면 중립 요약이 함께 작성됩니다."}</div>
+    </div>`;
+}
+
+function meter(name, v, color, reasons) {
+  return `<div class="meter"><div class="top"><span>${name}</span><span style="color:${color}">${v}</span></div>
+    <div class="mbar"><span style="width:${v}%;background:${color}"></span></div>
+    ${reasons?.length ? `<ul>${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>`;
+}
+
+function renderPanel() {
+  const s = sheet();
+  const P = $("panel");
+  if (!sel) {
+    P.innerHTML = `
+      <h2>${esc(s.name)} 시트</h2>
+      <div class="sub">묶음을 누르면 관련 기사, 기사를 누르면 신뢰도 근거가 나옵니다</div>
+      ${data.briefing?.length ? `<h3>핵심 요약</h3><ol class="brief">${data.briefing.map((b) => `<li>${esc(b)}</li>`).join("")}</ol>` : ""}
+      <h3>중요한 주제 순서</h3>
+      ${s.clusters.map((c, i) => `<div class="row" data-cluster="${c.id}">
+        <span class="rank">${i + 1}</span><span class="pill" style="background:${c.hub ? "var(--later)" : rankColor(i)}">${c.ids.length}</span>
+        <span class="lbl">${esc(cl(c))}</span>${c.cross ? `<span class="badge2" title="언론사 교차 검증">⚖ ${c.cross.outletCount}곳</span>` : ""}<span class="pill" style="background:${credColor(c.credibility)}">신뢰 ${c.credibility}</span></div>`).join("")}`;
+    return;
+  }
+  if (sel.type === "cluster") {
+    const c = s.clusters.find((x) => x.id === sel.id);
+    if (!c) { sel = null; return renderPanel(); }
+    const rel = s.links.filter((l) => l.a === c.id || l.b === c.id).map((l) => ({ id: l.a === c.id ? l.b : l.a, reason: l.reason }));
+    const items = c.ids.map((id) => byId.get(id));
+    P.innerHTML = `<button class="back" data-home>← ${esc(s.name)} 전체</button>
+      <h2>${esc(cl(c))}</h2>
+      <div class="sub">기사 ${items.length}개 · 매체 ${c.outlets}곳 · 평균 신뢰도 ${c.credibility}</div>
+      ${rel.length ? `<h3>연관 주제</h3><div class="chips">${rel.map((r) => {
+        const rc = s.clusters.find((x) => x.id === r.id);
+        return rc ? `<button data-cluster="${rc.id}" title="${esc(r.reason || "")}">${esc(cl(rc))}</button>` : "";
+      }).join("")}</div>` : ""}
+      ${crossBlock(c)}
+      <h3>기사 (중요한 순)</h3>${items.map(itemCard).join("")}`;
+    return;
+  }
+  const it = byId.get(sel.id);
+  const c = s.clusters.find((x) => x.id === sel.cid);
+  const [kname, kcolor] = KIND[it.kind] || ["기사", "var(--news)"];
+  const siblings = c ? c.ids.filter((id) => id !== it.id).map((id) => byId.get(id)) : [];
+  P.innerHTML = `<button class="back" data-cluster="${c?.id || ""}">← ${esc(c ? cl(c) : "묶음")}</button>
+    <div class="meta"><span class="pill" style="background:${kcolor}">${kname}</span>${subjectTag(it)}${leanTag(it)}<span>${esc(it.from || "")} · ${ago(it.date)}</span></div>
+    <h2 style="margin-top:6px"><a class="open" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(tt(it))} ↗</a></h2>
+    ${otherTitle(it)}
+    ${it.summary ? `<p>${esc(it.summary)}</p>` : ts(it) ? `<p class="sub">${esc(ts(it))}</p>` : ""}
+    ${it.orig ? `<div class="sub">기계 번역입니다. 정확한 내용은 원문 기사에서 확인하세요.</div>` : ""}
+    ${meter("신뢰도", it.credibility, credColor(it.credibility), it.credReasons)}
+    ${meter("중요도", it.score, "var(--today)", it.reason ? it.reason.split(" · ") : [])}
+    <button data-done="${esc(it.id)}">${done.has(it.id) ? "확인 취소" : "확인함 (흐리게 표시)"}</button>
+    ${siblings.length ? `<h3>같은 주제의 다른 기사 ${siblings.length}</h3>${siblings.map(itemCard).join("")}` : ""}`;
+}
+
+function select(next) {
+  sel = next;
+  applySelection();
+  renderPanel();
+  $("panel").scrollTop = 0;
+}
+
+// ---------- 확대·이동 ----------
+let vb = { x: -600, y: -500, w: 1200, h: 1000 };
+const setVB = () => $("svg").setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function fit() {
+  const b = $("root").getBBox();
+  const r = $("svg").getBoundingClientRect();
+  if (!r.width) return;
+  const pad = 40;
+  let w = b.width + pad * 2, h = b.height + pad * 2;
+  const ar = r.width / Math.max(1, r.height);
+  if (w / h > ar) h = w / ar; else w = h * ar;
+  vb = { x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h };
+  setVB();
+}
+const svg = $("svg");
+svg.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  const k = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+  const px = vb.x + ((e.clientX - r.left) / r.width) * vb.w, py = vb.y + ((e.clientY - r.top) / r.height) * vb.h;
+  vb = { x: px - (px - vb.x) * k, y: py - (py - vb.y) * k, w: vb.w * k, h: vb.h * k };
+  setVB();
+}, { passive: false });
+let drag = null;
+svg.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, vb: { ...vb }, moved: false }; });
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const r = svg.getBoundingClientRect();
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.classList.add("drag"); }
+  vb = { ...drag.vb, x: drag.vb.x - (dx / r.width) * vb.w, y: drag.vb.y - (dy / r.height) * vb.h };
+  setVB();
+});
+window.addEventListener("pointerup", () => { setTimeout(() => (drag = null), 0); svg.classList.remove("drag"); });
+
+// ---------- 클릭 ----------
+svg.addEventListener("click", (e) => {
+  if (drag?.moved) return;
+  const n = e.target.closest(".node");
+  if (!n) return select(null);
+  if (n.dataset.item) return select({ type: "item", id: n.dataset.item, cid: n.dataset.c });
+  if (n.dataset.cluster) return select({ type: "cluster", id: n.dataset.cluster });
+  select(null);
+});
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-view],[data-sheet],[data-metric],[data-cluster-open],[data-cluster],[data-open],[data-home],[data-done],#fit,#refresh,#orig");
+  if (!t || svg.contains(t) || !data && t.id !== "refresh") return;
+  if (t.id === "orig") {
+    showOrig = !showOrig;
+    localStorage.setItem("briefing-orig", showOrig ? "1" : "0");
+    syncOrigBtn();
+    return show(view);
+  }
+  if (t.id === "refresh") return load(true);
+  if (t.id === "fit") return fit();
+  if (t.dataset.view) { if (t.dataset.view !== "search") $("q").value = ""; return show(t.dataset.view); }
+  if (t.dataset.sheet) return openSheet(t.dataset.sheet);
+  if (t.dataset.metric) { metric = t.dataset.metric; return renderHome(); }
+  if (t.dataset.clusterOpen) { const [sid, cid] = t.dataset.clusterOpen.split("|"); return openCluster(sid, cid); }
+  if (t.dataset.home !== undefined) return select(null);
+  if (t.dataset.cluster !== undefined) return select(t.dataset.cluster ? { type: "cluster", id: t.dataset.cluster } : null);
+  if (t.dataset.open) {
+    if (view === "sheet") {
+      const c = sheet().clusters.find((x) => x.ids.includes(t.dataset.open));
+      if (c) return select({ type: "item", id: t.dataset.open, cid: c.id });
+    }
+    return openItem(t.dataset.open);
+  }
+  if (t.dataset.done) {
+    const id = t.dataset.done;
+    done.has(id) ? done.delete(id) : done.add(id);
+    localStorage.setItem("briefing-done", JSON.stringify([...done].slice(-3000)));
+    draw(); renderPanel();
+  }
+});
+// 키보드: 브랜드 이름·카드에서 Enter
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); return; }
+  if (e.key === "Enter" && e.target.matches("[data-view][role=link], .card[data-open]")) e.target.click();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "range") { range = e.target.value; renderHome(); }
+});
+let qTimer;
+$("q").addEventListener("input", () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    if (!data) return;
+    if ($("q").value.trim()) show("search");
+    else if (view === "search") show("home");
+  }, 200);
+});
+$("cred").addEventListener("input", (e) => {
+  minCred = Number(e.target.value);
+  $("credVal").textContent = minCred;
+  draw();
+});
+window.addEventListener("resize", () => data && view === "sheet" && fit());
+load(false);
+</script>
+</body>
+</html>
