@@ -1,0 +1,17 @@
+{
+  "name": "my-briefing",
+  "version": "1.0.0",
+  "description": "Substack · 뉴스를 우선순위로 모아 보는 개인 브리핑 사이트",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "demo": "node server.js --demo"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "dotenv": "^16.4.5",
+    "rss-parser": "^3.13.0",
+    "zod": "latest"
+  }
+}

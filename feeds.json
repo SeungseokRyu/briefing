@@ -1,0 +1,75 @@
+{
+  "maxAgeDays": 7,
+  "maxPerFeed": 12,
+  "feeds": [
+    { "name": "국내 주요", "kind": "news", "region": "kr", "url": "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko" },
+    { "name": "국내 IT", "kind": "news", "region": "kr", "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko" },
+    { "name": "국내 경제", "kind": "news", "region": "kr", "topics": ["economy"], "url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko" },
+    { "name": "국내 방송·통신 (교차 검증용)", "kind": "news", "region": "kr", "max": 40, "search": "(site:news.kbs.co.kr OR site:imnews.imbc.com OR site:news.sbs.co.kr OR site:yna.co.kr OR site:ytn.co.kr OR site:news.jtbc.co.kr) when:1d" },
+    { "name": "국내 신문 (교차 검증용)", "kind": "news", "region": "kr", "max": 40, "search": "(site:chosun.com OR site:joongang.co.kr OR site:donga.com OR site:hani.co.kr OR site:khan.co.kr OR site:hankookilbo.com OR site:seoul.co.kr OR site:kmib.co.kr) when:1d" },
+    { "name": "국내 인터뷰", "kind": "interview", "region": "kr", "search": "인터뷰 (경제 OR AI OR 금융 OR CEO OR 대표 OR 총재) when:3d" },
+
+    { "name": "한국은행 보도자료", "kind": "report", "region": "kr", "group": "institution", "subject": "central_bank", "trust": "official", "topics": ["finance", "economy"], "url": "https://www.bok.or.kr/portal/bbs/P0000559/news.rss?menuNo=200690" },
+    { "name": "금융통화위원회", "kind": "news", "region": "kr", "group": "institution", "subject": "central_bank", "topics": ["finance"], "search": "금융통화위원회 (의사록 OR 기준금리)" },
+    { "name": "국내 신용평가사", "kind": "news", "region": "kr", "group": "institution", "subject": "rating", "topics": ["finance"], "search": "(한국기업평가 OR 한국신용평가 OR 나이스신용평가) (등급 OR 전망)" },
+    { "name": "정책·공공기관", "kind": "news", "region": "kr", "group": "institution", "subject": "policy", "search": "(금융위원회 OR 금융감독원 OR 한국거래소 OR 기획재정부 OR 산업통상자원부) (발표 OR 대책 OR 보도자료)" },
+    { "name": "국내 연구기관 보고서", "kind": "report", "region": "kr", "group": "institution", "subject": "research", "topics": ["economy"], "search": "(보고서 OR 리포트) (한국은행 OR KDI OR 한국개발연구원 OR 연구원)" },
+    { "name": "연기금·기관 수급", "kind": "news", "region": "kr", "group": "institution", "subject": "pension", "topics": ["finance"], "search": "(국민연금 OR 사학연금 OR 우정사업본부) (지분 OR 비중 OR 순매수 OR 보유)" },
+    { "name": "국내 증권사 리서치", "kind": "report", "region": "kr", "group": "institution", "subject": "broker", "topics": ["finance"], "search": "(삼성증권 OR 미래에셋증권 OR KB증권 OR NH투자증권 OR 한국투자증권 OR 키움증권 OR 신한투자증권 OR 하나증권) (목표주가 OR 투자의견 OR 실적 추정) (반도체 OR 배터리 OR 2차전지)" },
+    { "name": "국내 자산운용사", "kind": "news", "region": "kr", "group": "institution", "subject": "asset_manager", "topics": ["finance"], "search": "자산운용 (운용 전략 OR 펀드 자금 OR 시장 전망)" },
+    { "name": "공시·수급 (공매도·대량보유)", "kind": "news", "region": "kr", "group": "institution", "subject": "filing", "topics": ["finance"], "search": "(공매도 잔고 OR 대량보유 OR 외국인 순매수 OR 기관 순매수 OR 전자공시)" },
+    { "name": "DART 전자공시 (주요)", "kind": "report", "region": "kr", "group": "institution", "subject": "filing", "trust": "official", "topics": ["finance"], "max": 15, "include": "대량보유|최대주주|합병|분할|유상증자|무상증자|자기주식|공급계약|잠정|영업실적|투자판단|공개매수|감자", "url": "https://dart.fss.or.kr/api/todayRSS.xml" },
+    { "name": "산업 협회", "kind": "news", "region": "kr", "group": "institution", "subject": "association", "search": "(반도체산업협회 OR 배터리산업협회 OR 한국배터리산업협회)" },
+
+    { "name": "해외 주요", "kind": "news", "region": "global", "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en" },
+    { "name": "해외 경제", "kind": "news", "region": "global", "topics": ["economy"], "url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en" },
+    { "name": "해외 IT", "kind": "news", "region": "global", "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en" },
+    { "name": "해외 인터뷰", "kind": "interview", "region": "global", "lang": "en", "search": "interview (CEO OR economist OR AI OR \"central bank\") when:3d" },
+
+    { "name": "미 연준(Fed)", "kind": "report", "region": "global", "group": "institution", "subject": "central_bank", "trust": "official", "topics": ["finance", "economy"], "url": "https://www.federalreserve.gov/feeds/press_all.xml" },
+    { "name": "유럽중앙은행(ECB)", "kind": "report", "region": "global", "group": "institution", "subject": "central_bank", "trust": "official", "topics": ["finance", "economy"], "url": "https://www.ecb.europa.eu/rss/press.html" },
+    { "name": "일본은행(BOJ)", "kind": "report", "region": "global", "group": "institution", "subject": "central_bank", "trust": "official", "topics": ["finance", "economy"], "url": "https://www.boj.or.jp/en/rss/whatsnew.xml" },
+    { "name": "국제결제은행(BIS)", "kind": "report", "region": "global", "group": "institution", "subject": "intl_org", "trust": "official", "topics": ["finance"], "url": "https://www.bis.org/doclist/all_pressrels.rss" },
+    { "name": "국제기구 보고서", "kind": "report", "region": "global", "group": "institution", "subject": "intl_org", "topics": ["economy"], "lang": "en", "search": "(IMF OR OECD OR \"World Bank\" OR \"Bank of Japan\" OR BIS) report" },
+    { "name": "해외 신용평가사", "kind": "news", "region": "global", "group": "institution", "subject": "rating", "topics": ["finance"], "lang": "en", "search": "(\"S&P Global Ratings\" OR Moody's OR Fitch) (downgrade OR upgrade OR outlook)" },
+    { "name": "IB 투자의견", "kind": "news", "region": "global", "group": "institution", "subject": "ib", "topics": ["finance"], "lang": "en", "search": "(\"price target\" OR upgrade OR downgrade) (Goldman OR \"Morgan Stanley\" OR JPMorgan OR Citi OR \"Bank of America\")" },
+    { "name": "헤지펀드 (13F·13D·서한)", "kind": "news", "region": "global", "group": "institution", "subject": "hedge_fund", "topics": ["finance"], "lang": "en", "search": "hedge fund (13F OR 13D OR \"activist investor\" OR \"investor letter\")" },
+    { "name": "공매도 보고서", "kind": "report", "region": "global", "group": "institution", "subject": "short_seller", "topics": ["finance"], "lang": "en", "search": "(\"short seller\" OR \"short report\") (Hindenburg OR \"Muddy Waters\" OR Citron OR Gotham OR Grizzly OR \"Spruce Point\" OR \"short position\")" }
+  ],
+  "sheets": [
+    { "id": "kr", "name": "한국", "region": "kr" },
+    { "id": "global", "name": "해외", "region": "global" },
+    { "id": "ai", "name": "AI", "topic": "ai" },
+    { "id": "economy", "name": "경제", "topic": "economy" },
+    { "id": "finance", "name": "금융", "topic": "finance" },
+    { "id": "inst-kr", "name": "국내 기관", "region": "kr", "group": "institution" },
+    { "id": "inst-global", "name": "해외 기관", "region": "global", "group": "institution" }
+  ],
+  "subjects": {
+    "central_bank": "중앙은행",
+    "rating": "신용평가",
+    "policy": "정책·공공기관",
+    "research": "연구기관",
+    "pension": "연기금 수급",
+    "broker": "증권사 리서치",
+    "asset_manager": "자산운용",
+    "filing": "공시·수급",
+    "association": "산업 협회",
+    "intl_org": "국제기구",
+    "ib": "IB 투자의견",
+    "hedge_fund": "헤지펀드",
+    "short_seller": "공매도 보고서"
+  },
+  "outletLeaning": {
+    "_설명": "교차 검증 때 여러 성향의 매체가 함께 보도했는지 보기 위한 참고용 분류입니다. 일반적으로 알려진 성향이며 자유롭게 고쳐 쓰세요.",
+    "진보 성향": ["한겨레", "경향신문", "오마이뉴스", "OhmyNews", "프레시안", "미디어오늘", "MBC", "imbc"],
+    "중도·공영": ["KBS", "SBS", "연합뉴스", "Yonhap", "YTN", "JTBC", "뉴시스", "Newsis", "뉴스1", "News1", "한국일보", "서울신문", "노컷뉴스", "CBS"],
+    "보수 성향": ["조선일보", "중앙일보", "동아일보", "문화일보", "국민일보", "세계일보", "TV조선", "채널A", "MBN"],
+    "경제지": ["매일경제", "한국경제", "서울경제", "머니투데이", "이데일리", "헤럴드경제", "아시아경제", "파이낸셜뉴스", "조선비즈", "비즈워치", "이투데이", "파이낸스투데이", "뉴스핌", "아주경제", "더벨", "한경", "매경", "전자신문", "디지털타임스", "데일리안", "인포스탁"]
+  },
+  "topicKeywords": {
+    "ai": ["AI", "인공지능", "생성형", "LLM", "챗GPT", "ChatGPT", "OpenAI", "오픈AI", "Anthropic", "앤트로픽", "Claude", "Gemini", "제미나이", "엔비디아", "Nvidia", "GPU", "반도체", "HBM", "데이터센터", "machine learning", "chip", "chips", "semiconductor", "chatbot", "robot", "로봇"],
+    "economy": ["경제", "GDP", "성장률", "물가", "인플레이션", "수출", "수입", "무역", "관세", "고용", "실업", "일자리", "경기", "소비", "부동산", "집값", "배터리", "2차전지", "economy", "economic", "inflation", "tariff", "tariffs", "trade", "jobs", "unemployment", "recession", "growth", "housing"],
+    "finance": ["금융", "금리", "기준금리", "환율", "증시", "코스피", "코스닥", "주가", "채권", "국채", "은행", "대출", "연준", "한국은행", "한은", "ETF", "주식", "투자", "비트코인", "가상자산", "공매도", "목표주가", "신용등급", "stock", "stocks", "bond", "bonds", "Fed", "interest rate", "rates", "bank", "banks", "Treasury", "Wall Street", "Nasdaq", "S&P", "Dow", "crypto", "bitcoin", "investor", "investors", "rating", "downgrade"]
+  }
+}

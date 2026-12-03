@@ -1,0 +1,25 @@
+{
+  "substack": {
+    "feeds": [
+      "https://www.lennysnewsletter.com/feed",
+      "https://www.platformer.news/feed"
+    ],
+    "favorites": ["AI IN FINANCE"],
+    "favorites": ["Korean FE ARTICLE"],
+    "favorites": ["THE ECONOMIST"],
+    "favorites": ["Ruben Hassid"],
+    "favorites": ["TECH ECONOMICS"],
+    "favorites": ["미쿡엔지니어의 실리콘벨리 인사이트"],
+    "maxPerFeed": 5
+  },
+  "news": {
+    "feeds": [
+      { "name": "Google 뉴스 주요", "url": "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko" },
+      { "name": "Google 뉴스 IT", "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko" },
+      { "name": "Google 뉴스 경제", "url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko" }
+    ],
+    "maxPerFeed": 15
+  },
+  "interests": ["AI", "인공지능", "반도체", "금리", "환율", "스타트업", "투자"],
+  "cacheMinutes": 10
+}
