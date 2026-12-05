@@ -10,7 +10,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write # data 브랜치에 digest.json을 저장하기 위해 필요
   pages: write
   id-token: write
 
@@ -38,6 +38,21 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # 없으면 규칙 기반 + Google 번역
           UPDATE_EVERY: 60
+      # 다른 도구(Claude 예약 작업 등)가 git으로 최신 수집본을 읽을 수 있게 digest.json을 data 브랜치에 둔다.
+      # 매번 커밋 1개짜리 브랜치로 덮어써서 저장소가 커지지 않는다. 실패해도 사이트 배포는 계속한다.
+      - name: digest.json을 data 브랜치에 저장
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/data && mkdir -p /tmp/data && cp dist/digest.json /tmp/data/
+          cd /tmp/data
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add digest.json
+          git commit -q -m "digest $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
